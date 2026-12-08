@@ -1,5 +1,5 @@
 /* Field360 service worker: lets the app install and open offline. Network first, so a replaced file shows up on the next open. */
-var CACHE='field360-v1', ASSETS=['./','./index.html','./field.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+var CACHE='field360-v2', ASSETS=['./','./index.html','./field.html','./demo.html','./demo-field.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){ e.waitUntil(caches.open(CACHE).then(function(c){ return Promise.all(ASSETS.map(function(a){ return c.add(a).catch(function(){}); })); }).then(function(){ return self.skipWaiting(); })); });
 self.addEventListener('activate',function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k!==CACHE; }).map(function(k){ return caches.delete(k); })); }).then(function(){ return self.clients.claim(); })); });
 self.addEventListener('fetch',function(e){
