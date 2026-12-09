@@ -2075,6 +2075,16 @@ body.mobile .topbar,body.mobile .back-row,body.mobile .mh,body.mobile .mh.m3h{he
 .mh.m3h .mh-row{min-height:44px}
 .mh .mh-sub{margin-top:2px!important;line-height:1.25}
 .mh.m3h .mh-title{padding-top:4px;padding-bottom:4px}
+.nav-sheet{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end}
+.ns-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.ns-card{position:relative;width:100%;box-sizing:border-box;background:var(--md-surface-container-lowest);color:var(--md-on-surface);border-radius:24px 24px 0 0;padding:20px 16px 22px;display:flex;flex-direction:column;gap:10px}
+.ns-t{font:700 17px Manrope,Roboto,sans-serif}.ns-s{font-size:13px;color:var(--md-on-surface-variant);line-height:1.4}
+.ns-go{display:block;text-align:center;text-decoration:none;padding:13px 0;margin-top:4px}.ns-cp{text-align:center;padding:12px 0;cursor:pointer}
+/* Offices map: theme colours (clusters and route in blue) */
+.map-box [fill="#1E7A4C"]{fill:var(--md-primary)!important}.map-box [stroke="#1E7A4C"]{stroke:var(--md-primary)!important}
+.map-box [fill="#0F2A1E"]{fill:var(--md-brand-dark)!important}.map-box [stroke="#0F2A1E"]{stroke:var(--md-brand-dark)!important}
+.map-box [fill="#EEF3EA"]{fill:var(--md-surface-container-low)!important}
+:root[data-theme="dark"] .map-box [fill="#EEF3EA"]{fill:#1B222D!important}:root[data-theme="dark"] .map-box [fill="#D9E6EF"]{fill:#16202C!important}
 </style>
 </head>
 <body>
@@ -8209,6 +8219,18 @@ function m3HeadPaint(){ var hs=document.querySelectorAll('.mh'); for(var i=0;i<h
     var src=h.querySelector('.mh-subrow .mh-sub')||h.querySelector(':scope > .mh-sub'), txt=src?src.textContent:'', k=txt.indexOf(' \u00b7 '), mod=k>0?txt.slice(0,k):txt, rest=k>0?txt.slice(k+3):'';
     var a=left.querySelector('.mh-ttl'), c=left.querySelector('.mh-sub2'); if(a.textContent!==mod) a.textContent=mod; if(c.textContent!==rest) c.textContent=rest; c.style.display=rest?'':'none'; } }
 (function(){ var o=m3IdPaint; m3IdPaint=function(){ m3HeadPaint(); return o.apply(this,arguments); }; })();
+
+/* ---- Offices: navigation links also work where pop-ups are blocked (embedded viewers) ---- */
+function offOpenUrl(u){
+  var w=null; try{ w=window.open(u,'_blank','noopener'); }catch(e){}
+  if(w) { toast('Opening Google Maps…'); return; }
+  var old=document.getElementById('navSheet'); if(old) old.parentNode.removeChild(old);
+  var d=document.createElement('div'); d.id='navSheet'; d.className='nav-sheet';
+  d.innerHTML='<div class="ns-bg" onclick="navSheetClose()"></div><div class="ns-card"><div class="ns-t">Open in Google Maps</div><div class="ns-s">Your phone opens the route in Google Maps. If nothing happens, copy the link.</div>'+
+    '<a class="btn primary ns-go" href="'+esc(u)+'" target="_blank" rel="noopener" onclick="setTimeout(navSheetClose,300)">Open route</a><div class="btn ghost ns-cp" onclick="navCopy()">Copy link</div></div>';
+  d._u=u; var host=document.querySelector('.screen.active')||document.body; host.appendChild(d); }
+function navSheetClose(){ var d=document.getElementById('navSheet'); if(d&&d.parentNode) d.parentNode.removeChild(d); }
+function navCopy(){ var d=document.getElementById('navSheet'), u=d?d._u:''; try{ navigator.clipboard.writeText(u).then(function(){ toast('Link copied'); },function(){ toast('Press and hold the link to copy'); }); }catch(e){ toast('Press and hold the link to copy'); } }
 </script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }</script></body>
 </html>
